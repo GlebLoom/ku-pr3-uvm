@@ -3,7 +3,7 @@
 import argparse
 from pathlib import Path
 
-from .isa import SPECS, WIDTH
+from .isa import SPECS, WIDTH, encode
 
 
 def operand(token, kind):
@@ -55,13 +55,17 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("source", type=Path)
     cli.add_argument("binary", type=Path)
-    cli.add_argument("--test", action="store_true", help="показать поля")
+    cli.add_argument("--test", action="store_true", help="показать поля и байты")
     args = cli.parse_args()
     try:
         program = parse(args.source.read_text(encoding="utf-8"))
+        binary = [encode(command) for command in program]
+        args.binary.write_bytes(b"".join(binary))
+        print(f"Команд: {len(program)}")
         if args.test:
-            for command in program:
-                print(fields(command))
+            for command, data in zip(program, binary):
+                row = ", ".join(f"0x{byte:02X}" for byte in data)
+                print(f"{fields(command)} | {row}")
     except (OSError, ValueError) as error:
         cli.exit(1, f"Ошибка: {error}\n")
 
