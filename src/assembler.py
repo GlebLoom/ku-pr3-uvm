@@ -12,14 +12,17 @@ def operand(token, kind):
         if not token.lower().startswith("r"):
             raise ValueError(f"ожидался регистр, получено {token!r}")
         token = token[1:]
-    value = int(token, 0)
+    try:
+        value = int(token, 0)
+    except ValueError as error:
+        raise ValueError(f"неверная запись числа {token!r}") from error
     if not 0 <= value < (1 << WIDTH[kind]):
         raise ValueError(f"значение {value} не помещается в поле {kind}")
     return value
 
 
 def parse_line(line):
-    """Разбирает одну команду в кортеж (A, B, C, ...)."""
+    """Порядок чисел в кортеже совпадает с полями инструкции."""
     name, *tail = line.split(maxsplit=1)
     name = name.upper()
     if name not in SPECS:
@@ -46,12 +49,10 @@ def parse(text):
 
 
 def fields(command):
-    """Форматирует разобранные поля так же, как в задании."""
     return ", ".join(f"{key}={value}" for key, value in zip("ABCD", command))
 
 
 def main():
-    """Запускает ассемблер из командной строки."""
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("source", type=Path)
     cli.add_argument("binary", type=Path)

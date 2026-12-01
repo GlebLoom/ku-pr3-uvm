@@ -3,18 +3,15 @@
 import argparse
 from pathlib import Path
 
-from .isa import INSTRUCTION_SIZE, SPECS, WIDTH, decode
+from .isa import INSTRUCTION_SIZE, LOAD, READ, ROL, WIDTH, WRITE, decode
 
 WORD_BITS = 32
 WORD_MASK = (1 << WORD_BITS) - 1
 REGISTERS = 1 << WIDTH["reg"]
 MEMORY_SIZE = 1 << WIDTH["addr"]
-LOAD, READ, WRITE, ROL = (SPECS[name][0] for name in
-                          ("LOAD", "READ", "WRITE", "ROL"))
 
 
 def address(value):
-    """Проверяет границы памяти и возвращает адрес."""
     if not 0 <= value < MEMORY_SIZE:
         raise ValueError(f"адрес вне памяти: {value}")
     return value
@@ -27,7 +24,6 @@ def rotate_left(value, count):
 
 
 def step(command, registers, memory):
-    """Выполняет одну команду над регистрами и памятью данных."""
     code, *args = command
     if code == LOAD:
         reg, value = args
@@ -74,7 +70,6 @@ def dump(memory, path, start, end):
 
 
 def main():
-    """Читает байткод и сохраняет дамп в указанный файл."""
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("binary", type=Path)
     cli.add_argument("xml", type=Path)

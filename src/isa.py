@@ -3,11 +3,16 @@
 OP_BITS = 6
 INSTRUCTION_SIZE = 5
 WIDTH = {"reg": 3, "const": 17, "offset": 13, "addr": 21}
+LOAD = 39
+READ = 55
+WRITE = 56
+ROL = 31
+
 SPECS = {
-    "LOAD": (39, ("reg", "const")),
-    "READ": (55, ("offset", "reg", "reg")),
-    "WRITE": (56, ("reg", "addr")),
-    "ROL": (31, ("reg", "reg", "addr")),
+    "LOAD": (LOAD, ("reg", "const")),
+    "READ": (READ, ("offset", "reg", "reg")),
+    "WRITE": (WRITE, ("reg", "addr")),
+    "ROL": (ROL, ("reg", "reg", "addr")),
 }
 
 BY_OPCODE = {code: kinds for code, kinds in SPECS.values()}

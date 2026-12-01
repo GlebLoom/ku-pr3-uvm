@@ -21,7 +21,8 @@ class ParserTests(unittest.TestCase):
 
     def test_errors_show_line_number(self):
         for line in ("BAD r0", "LOAD r1", "LOAD 1, 1", "LOAD r8, 0",
-                     "LOAD r1, 131072", "WRITE r0, -1", "READ , r0, r1"):
+                     "LOAD r1, 131072", "WRITE r0, -1", "READ , r0, r1",
+                     "LOAD r1, abc"):
             with self.subTest(line=line), self.assertRaisesRegex(
                 ValueError, "строка 2"
             ):
