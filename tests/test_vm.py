@@ -8,13 +8,9 @@ from xml.etree import ElementTree
 from src.assembler import parse
 from src.isa import decode, encode
 from src.vm import MEMORY_SIZE, dump, execute
+from tests.support import run_source
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
-
-
-def run_source(text):
-    """Собирает программу и исполняет именно полученный байткод."""
-    return execute(b"".join(encode(cmd) for cmd in parse(text)))
 
 
 class MachineTests(unittest.TestCase):

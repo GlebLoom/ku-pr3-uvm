@@ -20,12 +20,12 @@ def operand(token, kind):
 
 def parse_line(line):
     """Разбирает одну команду в кортеж (A, B, C, ...)."""
-    parts = line.split(maxsplit=1)
-    name = parts[0].upper()
+    name, *tail = line.split(maxsplit=1)
+    name = name.upper()
     if name not in SPECS:
         raise ValueError(f"неизвестная команда {name}")
     code, kinds = SPECS[name]
-    args = parts[1].split(",") if len(parts) == 2 else []
+    args = tail[0].split(",") if tail else []
     if len(args) != len(kinds):
         raise ValueError(f"{name} ожидает {len(kinds)} операнда")
     values = [operand(arg.strip(), kind) for arg, kind in zip(args, kinds)]
@@ -55,7 +55,8 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("source", type=Path)
     cli.add_argument("binary", type=Path)
-    cli.add_argument("--test", action="store_true", help="показать поля и байты")
+    cli.add_argument("--test", action="store_true",
+                     help="показать поля и байты")
     args = cli.parse_args()
     try:
         program = parse(args.source.read_text(encoding="utf-8"))

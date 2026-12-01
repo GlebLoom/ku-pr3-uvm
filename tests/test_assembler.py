@@ -16,7 +16,8 @@ class ParserTests(unittest.TestCase):
         self.assertEqual(fields(COMMANDS[1]), "A=55, B=376, C=6, D=0")
 
     def test_comments_spaces_and_hex(self):
-        self.assertEqual(parse(" ; тест\n load R7, 0x12 ; число"), [(39, 7, 18)])
+        source = " ; тест\n load R7, 0x12 ; число"
+        self.assertEqual(parse(source), [(39, 7, 18)])
 
     def test_errors_show_line_number(self):
         for line in ("BAD r0", "LOAD r1", "LOAD 1, 1", "LOAD r8, 0",

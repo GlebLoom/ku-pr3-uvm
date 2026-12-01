@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 from src.vm import rotate_left
-from test_vm import run_source
+from tests.support import run_source
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
 
