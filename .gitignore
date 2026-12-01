@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+*.bin
+*.xml
+build/
+.venv/
+.vscode/
+.idea/
+.DS_Store

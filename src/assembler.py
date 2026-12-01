@@ -1,0 +1,70 @@
+"""Разбор программы на языке ассемблера УВМ."""
+
+import argparse
+from pathlib import Path
+
+from .isa import SPECS, WIDTH
+
+
+def operand(token, kind):
+    """Переводит операнд в число и проверяет ширину поля."""
+    if kind == "reg":
+        if not token.lower().startswith("r"):
+            raise ValueError(f"ожидался регистр, получено {token!r}")
+        token = token[1:]
+    value = int(token, 0)
+    if not 0 <= value < (1 << WIDTH[kind]):
+        raise ValueError(f"значение {value} не помещается в поле {kind}")
+    return value
+
+
+def parse_line(line):
+    """Разбирает одну команду в кортеж (A, B, C, ...)."""
+    parts = line.split(maxsplit=1)
+    name = parts[0].upper()
+    if name not in SPECS:
+        raise ValueError(f"неизвестная команда {name}")
+    code, kinds = SPECS[name]
+    args = parts[1].split(",") if len(parts) == 2 else []
+    if len(args) != len(kinds):
+        raise ValueError(f"{name} ожидает {len(kinds)} операнда")
+    values = [operand(arg.strip(), kind) for arg, kind in zip(args, kinds)]
+    return (code, *values)
+
+
+def parse(text):
+    """Пропускает пустые строки и добавляет номер строки к ошибке."""
+    program = []
+    for number, line in enumerate(text.splitlines(), start=1):
+        line = line.partition(";")[0].strip()
+        if line:
+            try:
+                program.append(parse_line(line))
+            except ValueError as error:
+                raise ValueError(f"строка {number}: {error}") from error
+    return program
+
+
+def fields(command):
+    """Форматирует разобранные поля так же, как в задании."""
+    return ", ".join(f"{key}={value}" for key, value in zip("ABCD", command))
+
+
+def main():
+    """Запускает ассемблер из командной строки."""
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("source", type=Path)
+    cli.add_argument("binary", type=Path)
+    cli.add_argument("--test", action="store_true", help="показать поля")
+    args = cli.parse_args()
+    try:
+        program = parse(args.source.read_text(encoding="utf-8"))
+        if args.test:
+            for command in program:
+                print(fields(command))
+    except (OSError, ValueError) as error:
+        cli.exit(1, f"Ошибка: {error}\n")
+
+
+if __name__ == "__main__":
+    main()
