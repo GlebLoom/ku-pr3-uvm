@@ -22,3 +22,22 @@ def encode(command):
         word |= value << offset
         offset += WIDTH[kind]
     return word.to_bytes(INSTRUCTION_SIZE, "little")
+
+
+def decode(data):
+    """Извлекает поля команды и проверяет её служебные биты."""
+    if len(data) != INSTRUCTION_SIZE:
+        raise ValueError("неполная команда")
+    word = int.from_bytes(data, "little")
+    code = word & ((1 << OP_BITS) - 1)
+    if code not in BY_OPCODE:
+        raise ValueError(f"неизвестный код операции {code}")
+    word >>= OP_BITS
+    values = []
+    for kind in BY_OPCODE[code]:
+        width = WIDTH[kind]
+        values.append(word & ((1 << width) - 1))
+        word >>= width
+    if word:
+        raise ValueError("ненулевые резервные биты")
+    return (code, *values)
