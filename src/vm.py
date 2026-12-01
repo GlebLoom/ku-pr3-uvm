@@ -5,6 +5,8 @@ from pathlib import Path
 
 from .isa import INSTRUCTION_SIZE, SPECS, WIDTH, decode
 
+WORD_BITS = 32
+WORD_MASK = (1 << WORD_BITS) - 1
 REGISTERS = 1 << WIDTH["reg"]
 MEMORY_SIZE = 1 << WIDTH["addr"]
 LOAD, READ, WRITE, ROL = (SPECS[name][0] for name in
@@ -16,6 +18,12 @@ def address(value):
     if not 0 <= value < MEMORY_SIZE:
         raise ValueError(f"адрес вне памяти: {value}")
     return value
+
+
+def rotate_left(value, count):
+    """Циклически сдвигает 32-битное слово влево."""
+    count %= WORD_BITS
+    return ((value << count) | (value >> (WORD_BITS - count))) & WORD_MASK
 
 
 def step(command, registers, memory):
@@ -31,8 +39,10 @@ def step(command, registers, memory):
     elif code == WRITE:
         reg, dest = args
         memory[dest] = registers[reg]
-    else:
-        raise ValueError("операция АЛУ ещё не реализована")
+    elif code == ROL:
+        pointer, source, dest = args
+        count = memory.get(address(registers[pointer]), 0)
+        memory[dest] = rotate_left(registers[source], count)
 
 
 def execute(binary):
